@@ -145,6 +145,20 @@ class DomainFlowIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void employerCannotSetApplicationStatusToSomethingOtherThanAcceptedOrRejected() throws Exception {
+        String employerToken = registerAndLoginCompany("badstatus");
+        Long listingId = createListing(employerToken, "Bad Status Target", List.of());
+        String studentToken = registerAndLoginStudent("badstatusapplicant");
+        Long applicationId = apply(studentToken, listingId);
+
+        mockMvc.perform(patch("/api/companies/applications/" + applicationId + "/status")
+                        .header("Authorization", "Bearer " + employerToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("status", "APPLIED"))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void employerCannotReviewOrDecideOnAnotherEmployersApplications() throws Exception {
         String ownerToken = registerAndLoginCompany("appowner");
         String intruderToken = registerAndLoginCompany("appintruder");

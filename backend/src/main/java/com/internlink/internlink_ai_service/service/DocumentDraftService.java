@@ -57,6 +57,19 @@ public class DocumentDraftService {
     }
 
     @Transactional
+    public DocumentDraftResponse editDraft(Long studentId, Long applicationId, Long documentId, String draftText) {
+        findOwnApplicationOrThrow(studentId, applicationId);
+        Document document = findOwnDocumentOrThrow(applicationId, documentId);
+
+        if (document.getStatus() != DocumentStatus.DRAFT) {
+            throw new ConflictException("Only a document in DRAFT status can be edited");
+        }
+
+        document.setDraftText(draftText);
+        return new DocumentDraftResponse(document);
+    }
+
+    @Transactional
     public DocumentDraftResponse approveDocument(Long studentId, Long applicationId, Long documentId) {
         findOwnApplicationOrThrow(studentId, applicationId);
         Document document = findOwnDocumentOrThrow(applicationId, documentId);

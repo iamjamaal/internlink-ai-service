@@ -16,6 +16,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -191,6 +192,42 @@ class DocumentDraftIntegrationTest extends IntegrationTestBase {
         mockMvc.perform(get("/api/companies/applications/" + applicationId + "/documents")
                         .header("Authorization", "Bearer " + intruderToken))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void studentCanEditADraftBeforeApprovalButNotAfter() throws Exception {
+        when(aiDraftGenerator.generateDraft(anyString())).thenReturn("Original draft text");
+
+        String employerToken = registerAndLoginCompany("editdraft");
+        Long listingId = createListing(employerToken, "Edit Draft Intern", List.of());
+
+        String studentToken = registerAndLoginStudent("editdraftapplicant");
+        Long applicationId = apply(studentToken, listingId);
+
+        MvcResult draftResult = mockMvc.perform(post("/api/students/applications/" + applicationId + "/documents/draft")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("documentType", "COVER_LETTER"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        Long documentId = objectMapper.readTree(draftResult.getResponse().getContentAsString()).get("id").asLong();
+
+        mockMvc.perform(patch("/api/students/applications/" + applicationId + "/documents/" + documentId)
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("draftText", "Edited by the student"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.draftText").value("Edited by the student"));
+
+        mockMvc.perform(post("/api/students/applications/" + applicationId + "/documents/" + documentId + "/approve")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/students/applications/" + applicationId + "/documents/" + documentId)
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("draftText", "Too late now"))))
+                .andExpect(status().isConflict());
     }
 
     @Test

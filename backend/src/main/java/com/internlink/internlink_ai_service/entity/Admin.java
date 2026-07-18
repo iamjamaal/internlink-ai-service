@@ -27,6 +27,9 @@ public class Admin {
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 
+    @Column(name = "session_invalidated_at")
+    private LocalDateTime sessionInvalidatedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -61,5 +64,13 @@ public class Admin {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getSessionInvalidatedAt() {
+        return sessionInvalidatedAt;
+    }
+
+    public void setSessionInvalidatedAt(LocalDateTime sessionInvalidatedAt) {
+        this.sessionInvalidatedAt = sessionInvalidatedAt;
     }
 }

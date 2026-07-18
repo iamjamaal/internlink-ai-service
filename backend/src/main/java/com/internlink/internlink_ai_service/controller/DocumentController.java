@@ -2,12 +2,14 @@ package com.internlink.internlink_ai_service.controller;
 
 import com.internlink.internlink_ai_service.dto.document.DocumentDraftRequest;
 import com.internlink.internlink_ai_service.dto.document.DocumentDraftResponse;
+import com.internlink.internlink_ai_service.dto.document.EditDraftRequest;
 import com.internlink.internlink_ai_service.security.AuthenticatedAccount;
 import com.internlink.internlink_ai_service.service.DocumentDraftService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -39,6 +41,15 @@ public class DocumentController {
     public List<DocumentDraftResponse> list(@AuthenticationPrincipal AuthenticatedAccount account,
                                              @PathVariable Long applicationId) {
         return documentDraftService.listOwnDocuments(account.id(), applicationId);
+    }
+
+    @PatchMapping("/{documentId}")
+    @PreAuthorize("hasRole('STUDENT')")
+    public DocumentDraftResponse edit(@AuthenticationPrincipal AuthenticatedAccount account,
+                                       @PathVariable Long applicationId,
+                                       @PathVariable Long documentId,
+                                       @Valid @RequestBody EditDraftRequest request) {
+        return documentDraftService.editDraft(account.id(), applicationId, documentId, request.getDraftText());
     }
 
     @PostMapping("/{documentId}/approve")

@@ -91,6 +91,9 @@ public class ListingService {
     public ListingResponse getListing(Long listingId) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found"));
+        if (listing.getCompany().isSuspended()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Listing not found");
+        }
         return new ListingResponse(listing);
     }
 

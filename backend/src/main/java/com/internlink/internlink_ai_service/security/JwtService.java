@@ -46,6 +46,6 @@ public class JwtService {
         String email = claims.getSubject();
         Role role = Role.valueOf(claims.get("role", String.class));
 
-        return new AuthenticatedAccount(accountId, email, role);
+        return new AuthenticatedAccount(accountId, email, role, claims.getIssuedAt());
     }
 }

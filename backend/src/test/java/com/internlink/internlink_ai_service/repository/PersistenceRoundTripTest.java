@@ -12,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,6 +40,7 @@ class PersistenceRoundTripTest {
         company.setCompanyName("Acme Corp");
         company.setEmail("hr@acme.test");
         company.setPasswordHash("hashed");
+        company.setConsentGivenAt(LocalDateTime.now());
         company = companyRepository.save(company);
 
         Listing listing = new Listing();
@@ -55,6 +57,7 @@ class PersistenceRoundTripTest {
         student.setPasswordHash("hashed");
         student.setSkills(List.of("Java", "Spring Boot"));
         student.setSubscriptionPlan(SubscriptionPlan.MONTHLY);
+        student.setConsentGivenAt(LocalDateTime.now());
         student = studentRepository.save(student);
 
         Application application = new Application();

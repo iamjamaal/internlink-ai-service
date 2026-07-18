@@ -49,7 +49,8 @@ class AdminIntegrationTest extends IntegrationTestBase {
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "fullName", "Suspend Target",
                                 "email", studentEmail,
-                                "password", "supersecret123"))))
+                                "password", "supersecret123",
+                                "consentAccepted", true))))
                 .andExpect(status().isCreated());
 
         login("/api/auth/students/login", studentEmail);

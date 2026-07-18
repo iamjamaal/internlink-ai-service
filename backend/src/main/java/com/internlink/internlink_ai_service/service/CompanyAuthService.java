@@ -1,5 +1,7 @@
 package com.internlink.internlink_ai_service.service;
 
+import com.internlink.internlink_ai_service.dto.CompanyDataExportResponse;
+import com.internlink.internlink_ai_service.dto.CompanyMeResponse;
 import com.internlink.internlink_ai_service.dto.auth.AuthResponse;
 import com.internlink.internlink_ai_service.dto.auth.LoginRequest;
 import com.internlink.internlink_ai_service.dto.auth.RegisterCompanyRequest;
@@ -30,13 +32,16 @@ public class CompanyAuthService {
     private final CompanyRepository companyRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final ListingService listingService;
 
     public CompanyAuthService(CompanyRepository companyRepository,
                                PasswordEncoder passwordEncoder,
-                               JwtService jwtService) {
+                               JwtService jwtService,
+                               ListingService listingService) {
         this.companyRepository = companyRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.listingService = listingService;
     }
 
     public AuthResponse register(RegisterCompanyRequest request) {
@@ -49,6 +54,7 @@ public class CompanyAuthService {
         company.setEmail(request.getEmail());
         company.setPhoneNumber(request.getPhoneNumber());
         company.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        company.setConsentGivenAt(LocalDateTime.now());
         issueVerificationToken(company);
 
         company = companyRepository.save(company);
@@ -108,5 +114,31 @@ public class CompanyAuthService {
 
         String token = jwtService.generateToken(company.getId(), company.getEmail(), Role.EMPLOYER);
         return new AuthResponse(token, company.getId(), company.getEmail(), Role.EMPLOYER.name());
+    }
+
+    public CompanyDataExportResponse exportData(Long companyId) {
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Company not found"));
+        return new CompanyDataExportResponse(new CompanyMeResponse(company), listingService.getOwnListings(companyId));
+    }
+
+    @Transactional
+    public void eraseAccount(Long companyId) {
+        Company company = companyRepository.findById(companyId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Company not found"));
+
+        company.setCompanyName("Deleted Company");
+        company.setEmail("deleted+" + company.getId() + "@deleted.internlink.local");
+        company.setPhoneNumber(null);
+        company.setDescription(null);
+        company.setWebsite(null);
+        company.setVerificationToken(null);
+        company.setVerificationTokenExpiresAt(null);
+        company.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+        company.setSuspended(true);
+
+        LocalDateTime now = LocalDateTime.now();
+        company.setDeletedAt(now);
+        company.setSessionInvalidatedAt(now);
     }
 }

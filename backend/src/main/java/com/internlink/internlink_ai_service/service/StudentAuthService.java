@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
+
 @Service
 public class StudentAuthService {
 
@@ -48,6 +50,7 @@ public class StudentAuthService {
         student.setEmail(request.getEmail());
         student.setPhoneNumber(request.getPhoneNumber());
         student.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        student.setConsentGivenAt(LocalDateTime.now());
 
         student = studentRepository.save(student);
 
@@ -70,7 +73,8 @@ public class StudentAuthService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This account has been suspended");
         }
 
-        String token = jwtService.generateToken(student.getId(), student.getEmail(), Role.STUDENT);
-        return new AuthResponse(token, student.getId(), student.getEmail(), Role.STUDENT.name());
+        String subject = student.getEmail() != null ? student.getEmail() : student.getPhoneNumber();
+        String token = jwtService.generateToken(student.getId(), subject, Role.STUDENT);
+        return new AuthResponse(token, student.getId(), subject, Role.STUDENT.name());
     }
 }

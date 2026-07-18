@@ -107,6 +107,37 @@ class RecommendationIntegrationTest extends IntegrationTestBase {
         assertThat(findByInternshipId(result, listingId).get("matchScore").asDouble()).isEqualTo(67.5);
     }
 
+    @Test
+    void recommendationsExcludeListingsFromSuspendedCompanies() throws Exception {
+        String employerToken = registerAndLoginCompany("recsuspended");
+        Long listingId = createListing(employerToken, "Suspended Co Role", List.of());
+
+        Long companyId = jdbcTemplate.queryForObject(
+                "SELECT id FROM companies WHERE company_name = ?", Long.class, "Company recsuspended");
+        mockMvc.perform(post("/api/admin/companies/" + companyId + "/suspend")
+                        .header("Authorization", "Bearer " + loginAsAdmin()))
+                .andExpect(status().isOk());
+
+        String studentToken = registerAndLoginStudent("recsuspendedstudent");
+
+        MvcResult result = mockMvc.perform(get("/api/students/recommendations")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        assertThat(findByInternshipId(result, listingId)).isNull();
+    }
+
+    private String loginAsAdmin() throws Exception {
+        String response = mockMvc.perform(post("/api/auth/admins/login")
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "admin@internlink.local", "password", "ChangeMeNow123!"))))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(response).get("token").asString();
+    }
+
     private JsonNode findByInternshipId(MvcResult result, Long internshipId) throws Exception {
         JsonNode recommendations = objectMapper.readTree(result.getResponse().getContentAsString());
         for (JsonNode n : recommendations) {

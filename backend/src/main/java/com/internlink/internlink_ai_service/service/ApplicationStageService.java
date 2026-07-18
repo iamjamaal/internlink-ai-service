@@ -85,6 +85,26 @@ public class ApplicationStageService {
     }
 
     @Transactional
+    public ApplicationStageProgressResponse setStudentMeetingLink(Long studentId, Long applicationId, String meetingLink) {
+        Application application = applicationRepository.findById(applicationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));
+
+        if (!application.getStudent().getId().equals(studentId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found");
+        }
+
+        ApplicationStageProgress current = currentPendingStageOrThrow(applicationId);
+
+        if (current.getPipelineStage().getType() != StageType.INTERVIEW) {
+            throw new ConflictException("The current stage is not an interview stage");
+        }
+
+        current.setStudentMeetingLink(meetingLink);
+
+        return new ApplicationStageProgressResponse(current);
+    }
+
+    @Transactional
     public ApplicationStageProgressResponse decideCurrentStage(Long companyId, Long applicationId, String decisionRaw) {
         Application application = applicationRepository.findByIdAndListing_Company_Id(applicationId, companyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));

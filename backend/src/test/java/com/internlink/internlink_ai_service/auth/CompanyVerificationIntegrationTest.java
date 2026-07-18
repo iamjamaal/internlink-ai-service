@@ -150,7 +150,8 @@ class CompanyVerificationIntegrationTest extends IntegrationTestBase {
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "companyName", companyName,
                                 "email", email,
-                                "password", "supersecret123"))))
+                                "password", "supersecret123",
+                                "consentAccepted", true))))
                 .andExpect(status().isCreated());
     }
 

@@ -13,6 +13,7 @@ public class ApplicationStageProgressResponse {
     private final String status;
     private final String interviewLink;
     private final LocalDateTime interviewLinkExpiresAt;
+    private final String studentMeetingLink;
     private final LocalDateTime decidedAt;
     private final LocalDateTime createdAt;
 
@@ -24,6 +25,7 @@ public class ApplicationStageProgressResponse {
         this.status = progress.getStatus().name();
         this.interviewLink = progress.getInterviewLink();
         this.interviewLinkExpiresAt = progress.getInterviewLinkExpiresAt();
+        this.studentMeetingLink = progress.getStudentMeetingLink();
         this.decidedAt = progress.getDecidedAt();
         this.createdAt = progress.getCreatedAt();
     }
@@ -54,6 +56,10 @@ public class ApplicationStageProgressResponse {
 
     public LocalDateTime getInterviewLinkExpiresAt() {
         return interviewLinkExpiresAt;
+    }
+
+    public String getStudentMeetingLink() {
+        return studentMeetingLink;
     }
 
     public LocalDateTime getDecidedAt() {

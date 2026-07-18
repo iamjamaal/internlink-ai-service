@@ -7,9 +7,12 @@ import com.internlink.internlink_ai_service.dto.university.UniversityMeResponse;
 import com.internlink.internlink_ai_service.dto.university.UniversitySummaryResponse;
 import com.internlink.internlink_ai_service.repository.UniversityRepository;
 import com.internlink.internlink_ai_service.security.AuthenticatedAccount;
+import com.internlink.internlink_ai_service.service.UniversityAuthService;
 import com.internlink.internlink_ai_service.service.UniversityDashboardService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,11 +25,14 @@ public class UniversityController {
 
     private final UniversityRepository universityRepository;
     private final UniversityDashboardService universityDashboardService;
+    private final UniversityAuthService universityAuthService;
 
     public UniversityController(UniversityRepository universityRepository,
-                                 UniversityDashboardService universityDashboardService) {
+                                 UniversityDashboardService universityDashboardService,
+                                 UniversityAuthService universityAuthService) {
         this.universityRepository = universityRepository;
         this.universityDashboardService = universityDashboardService;
+        this.universityAuthService = universityAuthService;
     }
 
     @GetMapping
@@ -59,5 +65,18 @@ public class UniversityController {
     @PreAuthorize("hasRole('UNIVERSITY')")
     public List<CompanyEngagementResponse> companies(@AuthenticationPrincipal AuthenticatedAccount account) {
         return universityDashboardService.getCompanyEngagement(account.id());
+    }
+
+    @GetMapping("/me/export")
+    @PreAuthorize("hasRole('UNIVERSITY')")
+    public UniversityMeResponse exportData(@AuthenticationPrincipal AuthenticatedAccount account) {
+        return universityAuthService.exportData(account.id());
+    }
+
+    @DeleteMapping("/me")
+    @PreAuthorize("hasRole('UNIVERSITY')")
+    public ResponseEntity<Void> eraseAccount(@AuthenticationPrincipal AuthenticatedAccount account) {
+        universityAuthService.eraseAccount(account.id());
+        return ResponseEntity.noContent().build();
     }
 }

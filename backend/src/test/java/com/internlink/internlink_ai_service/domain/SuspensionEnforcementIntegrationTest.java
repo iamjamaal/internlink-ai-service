@@ -62,6 +62,9 @@ class SuspensionEnforcementIntegrationTest extends IntegrationTestBase {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
 
+        mockMvc.perform(get("/api/listings/" + listingId).header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isNotFound());
+
         mockMvc.perform(post("/api/students/applications")
                         .header("Authorization", "Bearer " + studentToken)
                         .contentType(APPLICATION_JSON)

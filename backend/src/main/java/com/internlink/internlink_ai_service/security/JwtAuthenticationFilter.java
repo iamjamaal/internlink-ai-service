@@ -32,7 +32,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String token = header.substring(7);
             try {
                 AuthenticatedAccount account = jwtService.parseToken(token);
-                if (suspensionChecker.isSuspended(account)) {
+                if (suspensionChecker.isBlocked(account, account.issuedAt())) {
                     SecurityContextHolder.clearContext();
                 } else {
                     var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + account.role().name()));

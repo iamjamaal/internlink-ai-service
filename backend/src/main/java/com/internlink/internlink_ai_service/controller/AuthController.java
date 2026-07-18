@@ -7,13 +7,17 @@ import com.internlink.internlink_ai_service.dto.auth.RegisterStudentRequest;
 import com.internlink.internlink_ai_service.dto.auth.RegisterUniversityRequest;
 import com.internlink.internlink_ai_service.dto.auth.StudentLoginRequest;
 import com.internlink.internlink_ai_service.dto.auth.VerifyEmailRequest;
+import com.internlink.internlink_ai_service.security.AuthenticatedAccount;
 import com.internlink.internlink_ai_service.service.AdminAuthService;
 import com.internlink.internlink_ai_service.service.CompanyAuthService;
+import com.internlink.internlink_ai_service.service.SessionService;
 import com.internlink.internlink_ai_service.service.StudentAuthService;
 import com.internlink.internlink_ai_service.service.UniversityAuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,15 +31,18 @@ public class AuthController {
     private final CompanyAuthService companyAuthService;
     private final UniversityAuthService universityAuthService;
     private final AdminAuthService adminAuthService;
+    private final SessionService sessionService;
 
     public AuthController(StudentAuthService studentAuthService,
                            CompanyAuthService companyAuthService,
                            UniversityAuthService universityAuthService,
-                           AdminAuthService adminAuthService) {
+                           AdminAuthService adminAuthService,
+                           SessionService sessionService) {
         this.studentAuthService = studentAuthService;
         this.companyAuthService = companyAuthService;
         this.universityAuthService = universityAuthService;
         this.adminAuthService = adminAuthService;
+        this.sessionService = sessionService;
     }
 
     @PostMapping("/students/register")
@@ -77,5 +84,12 @@ public class AuthController {
     @PostMapping("/admins/login")
     public ResponseEntity<AuthResponse> loginAdmin(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(adminAuthService.login(request));
+    }
+
+    @PostMapping("/logout")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> logout(@AuthenticationPrincipal AuthenticatedAccount account) {
+        sessionService.invalidateCurrentSession(account);
+        return ResponseEntity.noContent().build();
     }
 }

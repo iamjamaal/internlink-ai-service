@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Claude Code local/secret files ###
+.claude/mcp_servers.json
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

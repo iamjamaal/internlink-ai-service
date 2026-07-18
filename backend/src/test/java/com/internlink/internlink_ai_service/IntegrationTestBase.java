@@ -35,7 +35,7 @@ public abstract class IntegrationTestBase {
     @BeforeEach
     void resetDatabase() {
         jdbcTemplate.execute("TRUNCATE TABLE " +
-                "application_stage_progress, applications, bookmarks, notifications, " +
+                "application_stage_progress, applications, bookmarks, notifications, documents, " +
                 "listing_required_skills, listings, pipeline_stages, " +
                 "student_career_interests, student_skills, student_target_companies, " +
                 "students, companies, universities " +
@@ -49,7 +49,8 @@ public abstract class IntegrationTestBase {
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "fullName", "Student " + prefix,
                                 "email", email,
-                                "password", "supersecret123"))))
+                                "password", "supersecret123",
+                                "consentAccepted", true))))
                 .andExpect(status().isCreated());
         return login("/api/auth/students/login", email);
     }
@@ -61,7 +62,8 @@ public abstract class IntegrationTestBase {
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "companyName", "Company " + prefix,
                                 "email", email,
-                                "password", "supersecret123"))))
+                                "password", "supersecret123",
+                                "consentAccepted", true))))
                 .andExpect(status().isCreated())
                 .andReturn();
         Long companyId = objectMapper.readTree(result.getResponse().getContentAsString()).get("accountId").asLong();
@@ -76,7 +78,8 @@ public abstract class IntegrationTestBase {
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "name", "University " + prefix,
                                 "contactEmail", email,
-                                "password", "supersecret123"))))
+                                "password", "supersecret123",
+                                "consentAccepted", true))))
                 .andExpect(status().isCreated());
         return login("/api/auth/universities/login", email);
     }

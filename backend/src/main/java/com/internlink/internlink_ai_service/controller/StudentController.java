@@ -2,14 +2,18 @@ package com.internlink.internlink_ai_service.controller;
 
 import com.internlink.internlink_ai_service.dto.MatchResultDto;
 import com.internlink.internlink_ai_service.dto.StudentMeResponse;
+import com.internlink.internlink_ai_service.dto.student.DeviceTokenRequest;
+import com.internlink.internlink_ai_service.dto.student.StudentDataExportResponse;
 import com.internlink.internlink_ai_service.dto.student.SubscribeRequest;
 import com.internlink.internlink_ai_service.dto.student.UpdateStudentProfileRequest;
 import com.internlink.internlink_ai_service.security.AuthenticatedAccount;
 import com.internlink.internlink_ai_service.service.RecommendationService;
 import com.internlink.internlink_ai_service.service.StudentProfileService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -56,5 +60,25 @@ public class StudentController {
     @PreAuthorize("hasRole('STUDENT')")
     public List<MatchResultDto> recommendations(@AuthenticationPrincipal AuthenticatedAccount account) {
         return recommendationService.getRecommendationsForStudent(account.id());
+    }
+
+    @PutMapping("/me/device-token")
+    @PreAuthorize("hasRole('STUDENT')")
+    public StudentMeResponse registerDeviceToken(@AuthenticationPrincipal AuthenticatedAccount account,
+                                                  @Valid @RequestBody DeviceTokenRequest request) {
+        return studentProfileService.registerDeviceToken(account.id(), request.getFcmToken());
+    }
+
+    @GetMapping("/me/export")
+    @PreAuthorize("hasRole('STUDENT')")
+    public StudentDataExportResponse exportData(@AuthenticationPrincipal AuthenticatedAccount account) {
+        return studentProfileService.exportData(account.id());
+    }
+
+    @DeleteMapping("/me")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<Void> eraseAccount(@AuthenticationPrincipal AuthenticatedAccount account) {
+        studentProfileService.eraseAccount(account.id());
+        return ResponseEntity.noContent().build();
     }
 }

@@ -1,6 +1,7 @@
 package com.internlink.internlink_ai_service.repository;
 
 import com.internlink.internlink_ai_service.entity.University;
+import com.internlink.internlink_ai_service.security.AccountSecurityStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
@@ -11,5 +12,5 @@ public interface UniversityRepository extends JpaRepository<University, Long> {
 
     boolean existsByContactEmail(String contactEmail);
 
-    boolean existsByIdAndSuspendedTrue(Long id);
+    Optional<AccountSecurityStatus> findSecurityStatusById(Long id);
 }

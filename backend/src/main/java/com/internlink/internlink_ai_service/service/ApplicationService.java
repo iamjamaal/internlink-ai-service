@@ -120,6 +120,11 @@ public class ApplicationService {
 
     @Transactional
     public ApplicantResponse updateStatus(Long companyId, Long applicationId, ApplicationStatus newStatus) {
+        if (newStatus != ApplicationStatus.ACCEPTED && newStatus != ApplicationStatus.REJECTED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Application status can only be updated to ACCEPTED or REJECTED");
+        }
+
         Application application = applicationRepository.findByIdAndListing_Company_Id(applicationId, companyId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));
 

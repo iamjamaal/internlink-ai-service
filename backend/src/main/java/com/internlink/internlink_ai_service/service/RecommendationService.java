@@ -40,7 +40,7 @@ public class RecommendationService {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Student not found"));
 
-        List<InternshipDto> openInternships = listingRepository.findByStatus(ListingStatus.OPEN).stream()
+        List<InternshipDto> openInternships = listingRepository.findByStatusAndCompany_SuspendedFalse(ListingStatus.OPEN).stream()
                 .map(this::toInternshipDto)
                 .toList();
 

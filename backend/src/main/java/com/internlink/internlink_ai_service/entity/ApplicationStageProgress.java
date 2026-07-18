@@ -42,6 +42,9 @@ public class ApplicationStageProgress {
     @Column(name = "interview_link_expires_at")
     private LocalDateTime interviewLinkExpiresAt;
 
+    @Column(name = "student_meeting_link", length = 500)
+    private String studentMeetingLink;
+
     @Column(name = "decided_at")
     private LocalDateTime decidedAt;
 
@@ -95,6 +98,14 @@ public class ApplicationStageProgress {
 
     public void setInterviewLinkExpiresAt(LocalDateTime interviewLinkExpiresAt) {
         this.interviewLinkExpiresAt = interviewLinkExpiresAt;
+    }
+
+    public String getStudentMeetingLink() {
+        return studentMeetingLink;
+    }
+
+    public void setStudentMeetingLink(String studentMeetingLink) {
+        this.studentMeetingLink = studentMeetingLink;
     }
 
     public LocalDateTime getDecidedAt() {

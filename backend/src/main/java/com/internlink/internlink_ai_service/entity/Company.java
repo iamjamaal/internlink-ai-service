@@ -51,6 +51,15 @@ public class Company {
 
     private String website;
 
+    @Column(name = "consent_given_at", nullable = false)
+    private LocalDateTime consentGivenAt;
+
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+
+    @Column(name = "session_invalidated_at")
+    private LocalDateTime sessionInvalidatedAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -149,5 +158,29 @@ public class Company {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getConsentGivenAt() {
+        return consentGivenAt;
+    }
+
+    public void setConsentGivenAt(LocalDateTime consentGivenAt) {
+        this.consentGivenAt = consentGivenAt;
+    }
+
+    public LocalDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public LocalDateTime getSessionInvalidatedAt() {
+        return sessionInvalidatedAt;
+    }
+
+    public void setSessionInvalidatedAt(LocalDateTime sessionInvalidatedAt) {
+        this.sessionInvalidatedAt = sessionInvalidatedAt;
     }
 }

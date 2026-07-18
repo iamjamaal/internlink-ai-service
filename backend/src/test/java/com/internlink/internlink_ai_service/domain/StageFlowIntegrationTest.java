@@ -256,4 +256,59 @@ class StageFlowIntegrationTest extends IntegrationTestBase {
                         .content(objectMapper.writeValueAsString(Map.of("decision", "APPROVE"))))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void studentCanSubmitAMeetingLinkForAnInterviewStageAndTheEmployerSeesIt() throws Exception {
+        String employerToken = registerAndLoginCompany("studentmeetinglink");
+        Long listingId = createListing(employerToken, "Student Meeting Link Intern", List.of());
+        addStage(employerToken, listingId, "Interview", "INTERVIEW");
+
+        String studentToken = registerAndLoginStudent("studentmeetinglinkapplicant");
+        Long applicationId = apply(studentToken, listingId);
+
+        mockMvc.perform(put("/api/students/applications/" + applicationId + "/stages/current/meeting-link")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("meetingLink", "https://meet.google.com/abc-defg-hij"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.studentMeetingLink").value("https://meet.google.com/abc-defg-hij"));
+
+        mockMvc.perform(get("/api/companies/applications/" + applicationId + "/stages")
+                        .header("Authorization", "Bearer " + employerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].studentMeetingLink").value("https://meet.google.com/abc-defg-hij"));
+    }
+
+    @Test
+    void studentCannotSubmitAMeetingLinkOnANonInterviewStage() throws Exception {
+        String employerToken = registerAndLoginCompany("badstudentmeetinglink");
+        Long listingId = createListing(employerToken, "Form Only Meeting Link Intern", List.of());
+        addStage(employerToken, listingId, "Form Review", "FORM_REVIEW");
+
+        String studentToken = registerAndLoginStudent("badstudentmeetinglinkapplicant");
+        Long applicationId = apply(studentToken, listingId);
+
+        mockMvc.perform(put("/api/students/applications/" + applicationId + "/stages/current/meeting-link")
+                        .header("Authorization", "Bearer " + studentToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("meetingLink", "https://meet.google.com/xyz"))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void studentCannotSubmitAMeetingLinkOnAnotherStudentsApplication() throws Exception {
+        String employerToken = registerAndLoginCompany("intrudermeetinglink");
+        Long listingId = createListing(employerToken, "Intruder Meeting Link Intern", List.of());
+        addStage(employerToken, listingId, "Interview", "INTERVIEW");
+
+        String ownerToken = registerAndLoginStudent("intrudermeetinglinkowner");
+        Long applicationId = apply(ownerToken, listingId);
+
+        String intruderToken = registerAndLoginStudent("intrudermeetinglinkintruder");
+        mockMvc.perform(put("/api/students/applications/" + applicationId + "/stages/current/meeting-link")
+                        .header("Authorization", "Bearer " + intruderToken)
+                        .contentType(APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("meetingLink", "https://meet.google.com/hijack"))))
+                .andExpect(status().isNotFound());
+    }
 }

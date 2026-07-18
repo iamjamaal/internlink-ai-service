@@ -3,6 +3,7 @@ package com.internlink.internlink_ai_service.service;
 import com.internlink.internlink_ai_service.dto.auth.AuthResponse;
 import com.internlink.internlink_ai_service.dto.auth.LoginRequest;
 import com.internlink.internlink_ai_service.dto.auth.RegisterUniversityRequest;
+import com.internlink.internlink_ai_service.dto.university.UniversityMeResponse;
 import com.internlink.internlink_ai_service.entity.University;
 import com.internlink.internlink_ai_service.exception.EmailAlreadyExistsException;
 import com.internlink.internlink_ai_service.repository.UniversityRepository;
@@ -12,7 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 public class UniversityAuthService {
@@ -38,6 +43,7 @@ public class UniversityAuthService {
         university.setName(request.getName());
         university.setContactEmail(request.getContactEmail());
         university.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        university.setConsentGivenAt(LocalDateTime.now());
 
         university = universityRepository.save(university);
 
@@ -59,5 +65,25 @@ public class UniversityAuthService {
 
         String token = jwtService.generateToken(university.getId(), university.getContactEmail(), Role.UNIVERSITY);
         return new AuthResponse(token, university.getId(), university.getContactEmail(), Role.UNIVERSITY.name());
+    }
+
+    public UniversityMeResponse exportData(Long universityId) {
+        University university = universityRepository.findById(universityId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "University not found"));
+        return new UniversityMeResponse(university);
+    }
+
+    @Transactional
+    public void eraseAccount(Long universityId) {
+        University university = universityRepository.findById(universityId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "University not found"));
+
+        university.setName("Deleted University");
+        university.setContactEmail("deleted+" + university.getId() + "@deleted.internlink.local");
+        university.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
+
+        LocalDateTime now = LocalDateTime.now();
+        university.setDeletedAt(now);
+        university.setSessionInvalidatedAt(now);
     }
 }
